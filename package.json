@@ -1,0 +1,10 @@
+{
+  "name": "entrepreneur-platform-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Frontend demo for discovering India's local entrepreneurs.",
+  "scripts": {
+    "build": "node build.mjs"
+  }
+}
