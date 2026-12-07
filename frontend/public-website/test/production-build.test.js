@@ -55,7 +55,7 @@ test('production build publishes both dashboards with same-origin routes and Rai
 
   for (const [route, redirectUrl] of [['customer', customerUrl], ['entrepreneur', entrepreneurUrl]]) {
     const appDir = join(dist, route);
-    for (const asset of ['index.html', 'styles.css', 'app.js', 'config.js']) {
+    for (const asset of ['index.html', 'styles.css', 'marketplace.css', 'app.js', 'config.js']) {
       assert.ok((await readFile(join(appDir, asset))).length > 0, `${route}/${asset} should be published`);
     }
     const config = await readFile(join(appDir, 'config.js'), 'utf8');

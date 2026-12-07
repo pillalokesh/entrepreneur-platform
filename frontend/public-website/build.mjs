@@ -32,7 +32,7 @@ if (productionBuild) {
     const source = new URL(`../${sourceName}/`, import.meta.url);
     const destination = new URL(`./dist/${appName}/`, import.meta.url);
     await mkdir(destination, { recursive: true });
-    for (const file of ['index.html', 'styles.css', 'app.js']) {
+    for (const file of ['index.html', 'styles.css', 'marketplace.css', 'app.js']) {
       await cp(new URL(file, source), new URL(file, destination));
     }
     await writeFile(new URL('config.js', destination), `window.API_BASE_URL=${JSON.stringify(apiBaseUrl)};window.PUBLIC_WEBSITE_URL=${JSON.stringify(publicWebsiteUrl)};\n`);
