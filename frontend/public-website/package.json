@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Frontend demo for discovering India's local entrepreneurs.",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "start": "node server.mjs"
   }
 }

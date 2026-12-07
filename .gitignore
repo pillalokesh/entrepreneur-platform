@@ -1,13 +1,30 @@
-# Node.js dependencies and logs
+# Dependencies and generated output
 node_modules/
-npm-debug.log*
-yarn-debug.log*
-pnpm-debug.log*
+coverage/
+build/
+frontend/*/dist/
+
+# Logs, temporary files, and local database artifacts
+*.log
+*.dump
+*.backup
+*.sql.gz
+*.tmp
 
 # Local environment files
 .env
 .env.*
 !.env.example
+
+# Local service credentials and private keys
+.aws/
+.wrangler/
+.railway/
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
 
 # Operating system and editor files
 .DS_Store

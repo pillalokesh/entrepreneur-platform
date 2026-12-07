@@ -1,106 +1,21 @@
-import { categories, entrepreneurs } from './data/entrepreneurs.js';
-
-const categoryImages = ['photo-1556911220-bff31c812dba','photo-1596040033229-a9821ebd058d','photo-1522335789203-aabd1fc54bc9','photo-1555939594-58d7cb561ad1','photo-1563636619-e9143da7973b','photo-1503676260728-1c00da094a0b','photo-1558618666-fcd25c85cd64','photo-1498050108023-c5249f4df085'];
-
-const categoryGrid = document.querySelector('#category-grid');
-const businessGrid = document.querySelector('#business-grid');
-const searchForm = document.querySelector('#search-form');
-const searchInput = document.querySelector('#search-input');
-const locationInput = document.querySelector('#location-input');
-const filterSummary = document.querySelector('#filter-summary');
-const emptyState = document.querySelector('#empty-state');
-const toast = document.querySelector('#toast');
-let activeCategory = '';
-let toastTimer;
-
-function renderCategories() {
-  categoryGrid.innerHTML = categories.map((category) => `
-    <button class="category-card ${activeCategory === category.name ? 'selected' : ''}" type="button" data-category="${category.name}" aria-pressed="${activeCategory === category.name}">
-      <span class="category-icon ${category.tint}" aria-hidden="true"><img src="https://images.unsplash.com/${categoryImages[categories.indexOf(category)]}?auto=format&fit=crop&w=240&h=180&q=80" alt="" loading="lazy" /></span><span class="category-name">${category.name}</span><span class="category-arrow" aria-hidden="true">↗</span>
-    </button>`).join('');
+const categories=['Homemade Food','Pickles & Snacks','Makeup & Beauty','Cloud Kitchen','Dairy Products','Online Coaching','Tailoring & Fashion','Digital Services'];
+const categoryGrid=document.querySelector('#category-grid'), businessGrid=document.querySelector('#business-grid'), searchInput=document.querySelector('#search-input'), locationInput=document.querySelector('#location-input');
+let activeCategory='';
+const escapeHtml=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+categoryGrid.innerHTML=categories.map((name,i)=>`<button class="category-card" type="button" data-category="${name}"><span class="category-icon ${['peach','yellow','pink','green','blue','lavender','rose','sky'][i]}"><span>${['🍲','🫙','✨','🍳','🥛','📚','🧵','💻'][i]}</span></span><span class="category-name">${name}</span></button>`).join('');
+async function renderBusinesses(){const params=new URLSearchParams({q:searchInput.value.trim(),city:locationInput.value.trim(),category:activeCategory});const status=document.querySelector('#filter-summary');businessGrid.innerHTML='<p>Finding local businesses…</p>';try{const r=await fetch(`${window.API_BASE_URL}/businesses?${params}`);const data=await r.json();if(!r.ok)throw Error(data.error||'Directory unavailable');const rows=data.businesses;businessGrid.innerHTML=rows.map(b=>`<article class="business-card"><div class="business-image"><img src="https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=700&q=80" alt="${escapeHtml(b.category||'Local')} business" loading="lazy"><span class="business-tag">Nearby</span></div><div class="business-info"><span class="business-category">${escapeHtml(b.category||'Local business')}</span><h3>${escapeHtml(b.name)}</h3><p class="business-location">${[escapeHtml(b.locality),escapeHtml(b.city)].filter(Boolean).join(', ')}</p><p class="business-description">${escapeHtml(b.description)}</p><button class="profile-button" data-profile="${b.id}">View details ↗</button></div></article>`).join('');document.querySelector('#empty-state').hidden=rows.length>0;businessGrid.hidden=rows.length===0;status.textContent=`${rows.length} local ${rows.length===1?'business':'businesses'} found`;}catch(e){businessGrid.innerHTML=`<p role="alert">${e.message}. Start the API and database, then refresh.</p>`;status.textContent='Directory unavailable';}}
+function showToast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200);}
+function openAuth(mode,role='customer'){
+  document.querySelector('#auth-dialog')?.remove();const d=document.createElement('dialog');d.id='auth-dialog';
+  d.innerHTML=`<form class="auth-card"><button type="button" class="auth-close" aria-label="Close">×</button><span class="eyebrow eyebrow-simple">${mode==='login'?'Welcome back':'Get started locally'}</span><h2>${mode==='login'?'Log in':'Create your account'}</h2><p class="auth-error" role="alert"></p><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" minlength="8" required></label>${mode==='register'?`<label>Your name<input name="name" required maxlength="120"></label><label>City<input name="city" maxlength="120"></label>`:''}<label>${mode==='login'?'Continue as':'Account type'}<select name="role"><option value="customer" ${role==='customer'?'selected':''}>Customer</option><option value="entrepreneur" ${role==='entrepreneur'?'selected':''}>Entrepreneur</option></select></label><button class="button button-dark auth-submit">${mode==='login'?'Log in':'Create account'}</button><button type="button" class="auth-switch">${mode==='login'?'New here? Create an account':'Already have an account? Log in'}</button></form>`;
+  document.body.append(d);d.showModal();d.querySelector('.auth-close').onclick=()=>d.close();d.querySelector('.auth-switch').onclick=()=>{d.close();openAuth(mode==='login'?'register':'login',role);};
+  d.querySelector('form').onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));const btn=d.querySelector('.auth-submit');btn.disabled=true;btn.textContent='Please wait…';try{const r=await fetch(`${window.API_BASE_URL}/auth/${mode}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();if(!r.ok)throw Error(data.error||'Unable to continue');const destination=data.user.roles.includes(body.role)?body.role:data.user.roles[0];const base=destination==='entrepreneur'?window.ENTREPRENEUR_APP_URL:window.CUSTOMER_APP_URL;location.href=`${base}/index.html#session=${encodeURIComponent(data.token)}&user=${encodeURIComponent(JSON.stringify(data.user))}`;}catch(err){d.querySelector('.auth-error').textContent=err.message;btn.disabled=false;btn.textContent=mode==='login'?'Log in':'Create account';}};
 }
-
-function cardTemplate(person) {
-  const image = `https://images.unsplash.com/${person.image}?auto=format&fit=crop&w=700&q=80`;
-  return `<article class="business-card"><div class="business-image"><img src="${image}" alt="${person.category} sample listing, ${person.name}" loading="lazy" /><span class="business-tag">${person.tag}</span></div><div class="business-info"><span class="business-category">${person.category}</span><h3>${person.name}</h3><p class="business-owner">A sample business by ${person.owner}</p><div class="business-location"><span aria-hidden="true">⌖</span>${person.location}</div><p class="business-description">${person.description}</p><button type="button" class="profile-button" data-profile="${person.name}">View profile <span aria-hidden="true">↗</span></button></div></article>`;
-}
-
-function renderBusinesses() {
-  const query = searchInput.value.trim().toLocaleLowerCase();
-  const location = locationInput.value.trim().toLocaleLowerCase();
-  const matches = entrepreneurs.filter((person) => {
-    const text = [person.name, person.owner, person.category, person.description, person.location].join(' ').toLocaleLowerCase();
-    return (!activeCategory || person.category === activeCategory) && (!query || text.includes(query)) && (!location || person.location.toLocaleLowerCase().includes(location));
-  });
-  businessGrid.innerHTML = matches.map(cardTemplate).join('');
-  emptyState.hidden = matches.length > 0;
-  businessGrid.hidden = matches.length === 0;
-  const filters = [activeCategory, query && `“${searchInput.value.trim()}”`, location && `near ${locationInput.value.trim()}`].filter(Boolean);
-  filterSummary.textContent = filters.length ? `${matches.length} sample ${matches.length === 1 ? 'business' : 'businesses'} · ${filters.join(' · ')}` : `Showing ${matches.length} fictional sample businesses`;
-}
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
-}
-
-categoryGrid.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-category]');
-  if (!button) return;
-  activeCategory = activeCategory === button.dataset.category ? '' : button.dataset.category;
-  renderCategories();
-  renderBusinesses();
-  document.querySelector('#explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-
-searchForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  renderBusinesses();
-  document.querySelector('#explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-
-searchInput.addEventListener('input', renderBusinesses);
-locationInput.addEventListener('input', renderBusinesses);
-document.querySelector('#clear-filters').addEventListener('click', () => {
-  activeCategory = '';
-  searchInput.value = '';
-  locationInput.value = '';
-  renderCategories();
-  renderBusinesses();
-});
-document.querySelector('#reset-search').addEventListener('click', () => {
-  activeCategory = '';
-  searchInput.value = '';
-  locationInput.value = '';
-  renderCategories();
-  renderBusinesses();
-});
-businessGrid.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-profile]');
-  if (button) showToast(`${button.dataset.profile} is a fictional sample profile. Direct contact is not available in this demo.`);
-});
-document.querySelectorAll('.demo-action').forEach((button) => button.addEventListener('click', (event) => {
-  event.preventDefault();
-  showToast(button.dataset.message);
-}));
-
-const menuToggle = document.querySelector('#menu-toggle');
-const mainNav = document.querySelector('#main-nav');
-menuToggle.addEventListener('click', () => {
-  const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-  menuToggle.setAttribute('aria-expanded', String(!expanded));
-  menuToggle.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
-  mainNav.classList.toggle('open', !expanded);
-});
-mainNav.addEventListener('click', (event) => {
-  if (event.target.closest('a')) {
-    mainNav.classList.remove('open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Open navigation');
-  }
-});
-
-renderCategories();
+document.querySelectorAll('.demo-action').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();if(/log\s*in|sign up|entrepreneur/i.test(b.textContent)){openAuth(/log\s*in/i.test(b.textContent)?'login':'register',/entrepreneur/i.test(b.textContent)?'entrepreneur':'customer');}else showToast(b.dataset.message||'');}));
+document.querySelectorAll('[data-auth]').forEach(b=>b.addEventListener('click',()=>openAuth(b.dataset.auth,b.dataset.role||'customer')));
+categoryGrid.addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;activeCategory=activeCategory===b.dataset.category?'':b.dataset.category;renderBusinesses();document.querySelector('#explore').scrollIntoView({behavior:'smooth'});});
+document.querySelector('#search-form').addEventListener('submit',e=>{e.preventDefault();renderBusinesses();document.querySelector('#explore').scrollIntoView({behavior:'smooth'});});searchInput.addEventListener('input',renderBusinesses);locationInput.addEventListener('input',renderBusinesses);
+document.querySelector('#clear-filters').addEventListener('click',e=>{e.preventDefault();activeCategory='';searchInput.value='';locationInput.value='';renderBusinesses();});document.querySelector('#reset-search').addEventListener('click',()=>{activeCategory='';searchInput.value='';locationInput.value='';renderBusinesses();});
+businessGrid.addEventListener('click',e=>{if(e.target.closest('[data-profile]')){openAuth('login','customer');showToast('Log in to view details and contact this entrepreneur.');}});
+const menuToggle=document.querySelector('#menu-toggle'),mainNav=document.querySelector('#main-nav');menuToggle.addEventListener('click',()=>{const open=menuToggle.getAttribute('aria-expanded')==='true';menuToggle.setAttribute('aria-expanded',String(!open));mainNav.classList.toggle('open',!open);});
 renderBusinesses();

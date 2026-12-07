@@ -1,5 +1,5 @@
-# Entrepreneur App Scaffold
+# Entrepreneur App
 
-Reserved for the authenticated entrepreneur application. The `src/` subfolders (`components/`, `pages/`, `routes/`, `services/`, and `assets/`) and `public/` are structural placeholders only.
+Independent static entrepreneur business studio. It manages the business profile, lists and creates offerings, and loads customer enquiries and city search demand. Start the API and build this app, then run `npm start` from this directory. It serves at `http://localhost:3002`.
 
-There is no application code, package manifest, build command, authentication flow, or sample business data yet. Choose a framework and add an independent build configuration when entrepreneur app development begins. Authentication and role authorization must come from the backend; this scaffold does not hardcode user roles.
+`config.js` sets the API base URL. The default is `http://localhost:5000/api`.
