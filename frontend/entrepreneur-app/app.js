@@ -1,4 +1,5 @@
 const transfer=new URLSearchParams(location.hash.slice(1));if(transfer.has('session')){localStorage.setItem('ep_token',transfer.get('session'));localStorage.setItem('ep_user',transfer.get('user'));history.replaceState(null,'',location.pathname+location.search);}
+document.querySelector('.brand').href=window.PUBLIC_WEBSITE_URL;
 const token=localStorage.getItem('ep_token'), user=JSON.parse(localStorage.getItem('ep_user')||'null');if(!token||!user)location.href=window.PUBLIC_WEBSITE_URL;
 const headers={'Content-Type':'application/json',Authorization:`Bearer ${token}`},api=window.API_BASE_URL;const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));async function request(path,options={}){const r=await fetch(api+path,{...options,headers:{...headers,...options.headers}});const d=await r.json();if(r.status===401){localStorage.clear();location.href=window.PUBLIC_WEBSITE_URL;}if(!r.ok)throw Error(d.error||'Request failed');return d;}
 const say=(id,msg)=>document.querySelector(id).textContent=msg;

@@ -6,6 +6,8 @@
   "description": "Frontend demo for discovering India's local entrepreneurs.",
   "scripts": {
     "build": "node build.mjs",
+    "build:production": "node build.mjs --production",
+    "test": "node --test",
     "start": "node server.mjs"
   }
 }
