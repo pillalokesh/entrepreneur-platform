@@ -1,5 +1,7 @@
 import { categories, entrepreneurs } from './data/entrepreneurs.js';
 
+const categoryImages = ['photo-1556911220-bff31c812dba','photo-1596040033229-a9821ebd058d','photo-1522335789203-aabd1fc54bc9','photo-1555939594-58d7cb561ad1','photo-1563636619-e9143da7973b','photo-1503676260728-1c00da094a0b','photo-1558618666-fcd25c85cd64','photo-1498050108023-c5249f4df085'];
+
 const categoryGrid = document.querySelector('#category-grid');
 const businessGrid = document.querySelector('#business-grid');
 const searchForm = document.querySelector('#search-form');
@@ -14,7 +16,7 @@ let toastTimer;
 function renderCategories() {
   categoryGrid.innerHTML = categories.map((category) => `
     <button class="category-card ${activeCategory === category.name ? 'selected' : ''}" type="button" data-category="${category.name}" aria-pressed="${activeCategory === category.name}">
-      <span class="category-icon ${category.tint}" aria-hidden="true">${category.icon}</span><span class="category-name">${category.name}</span><span class="category-arrow" aria-hidden="true">↗</span>
+      <span class="category-icon ${category.tint}" aria-hidden="true"><img src="https://images.unsplash.com/${categoryImages[categories.indexOf(category)]}?auto=format&fit=crop&w=240&h=180&q=80" alt="" loading="lazy" /></span><span class="category-name">${category.name}</span><span class="category-arrow" aria-hidden="true">↗</span>
     </button>`).join('');
 }
 
