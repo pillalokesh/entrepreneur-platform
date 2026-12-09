@@ -1,0 +1,1 @@
+Placeholder for the isolated adapter between the existing backend and the separate AI agent service.
